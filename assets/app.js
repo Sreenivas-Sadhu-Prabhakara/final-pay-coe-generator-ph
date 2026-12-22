@@ -78,13 +78,17 @@
   // The limit follows the date the pay is released, which is the date on the documents.
   // A number the user typed is left alone; the note always shows the limit for that date.
   var leaveFilled = null;
+  function paidOn() { return F.parseDate(val("docDate")) === null ? val("today") : val("docDate"); }
   function fillLeaveLimit() {
-    var paid = F.parseDate(val("docDate")) === null ? val("today") : val("docDate");
+    var paid = paidOn();
     var limit = F.leaveExemptLimit(paid);
     var box = byId("leaveExemptDays");
     if (leaveFilled === null || box.value === leaveFilled) box.value = leaveFilled = String(limit.days);
-    byId("leave-limit-note").textContent = "Paid on " + F.formatDate(paid)
-      + " (the date on the documents, section 8): up to " + limit.days
+    var typed = F.parseDays(box.value);
+    byId("leave-limit-note").textContent = (typed !== null && typed > BigInt(limit.days) * F.RS
+      ? "You entered " + F.formatRate(typed) + " tax-exempt days, which is over the limit. " : "")
+      + (paid ? "Paid on " + F.formatDate(paid) + " (the date on the documents, section 8)" : "No date on the documents (section 8)")
+      + ": up to " + limit.days
       + " days of vacation leave a year are tax-exempt (BIR " + limit.rule + ")."
       + " Lower the number by days already paid out tax-free this year, and by any sick leave in the total."
       + (paid >= "2026-01-01" && paid < "2026-01-06"
@@ -312,9 +316,10 @@
       + " of basic salary earned this calendar year ÷ 12 = " + money(r.thirteenthEarned)
       + (v.thirteenthPaid ? ", less " + money(v.thirteenthPaid) + " already paid" : "")
       + " (Presidential Decree No. 851). Leave conversion is "
-      + F.formatRate(v.leaveDays) + " days at the daily rate."
+      + F.formatRate(v.leaveDays) + " days at the daily rate. " + F.leaveTaxNote(v.leaveDays, v.leaveExemptDays, paidOn())
       + (r.leaveOverLimit ? " " + money(r.leaveOverLimit) + " of it is above the tax-exempt leave days, so it counts with 13th month pay and other benefits towards the "
-        + money(v.benefitCap) + " exemption." : "")], "fine"));
+        + money(v.benefitCap) + " exemption." : "")
+      + (v.minimumWage ? " Basic, overtime, holiday and night differential pay is not taxed, because the employee is paid the statutory minimum wage (BIR RR 11-2018)." : "")], "fine"));
     box.appendChild(para(["Final pay is due on " + F.formatDate(r.deadlines.finalPayDue)
       + ", within " + v.releaseDays + " days of separation (DOLE Labor Advisory No. 06-20)."], "fine"));
 
@@ -469,7 +474,7 @@
   byId("coeRequested").value = todayISO;
 
   // Before the render listeners below, so that one change of date gives one result.
-  ["docDate", "today"].forEach(function (k) { byId(k).addEventListener("input", fillLeaveLimit); });
+  ["docDate", "today", "leaveExemptDays"].forEach(function (k) { byId(k).addEventListener("input", fillLeaveLimit); });
   fillLeaveLimit();
 
   MONEY_FIELDS.concat(OTHER_FIELDS, DOC_FIELDS, DATE_FIELDS).forEach(function (k) {

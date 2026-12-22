@@ -204,6 +204,27 @@ test("leave paid up to 31 December 2025 has 10 exempt days, from 1 January 2026 
   assert.equal(F.leaveExemptLimit("2019-05-31").days, 10);
 });
 
+test("with no payment date the newest leave limit applies, not the oldest", () => {
+  assert.equal(F.leaveExemptLimit("").days, 12);
+});
+
+test("the printed sheet names the exempt days, the limit and the rule for the payment date", () => {
+  assert.equal(F.leaveTaxNote(D(15), D(12), "2026-01-06"), "12 of them are counted as tax-exempt. The limit for leave paid on 6 January 2026 is 12 days of vacation leave a year (BIR RR 29-2025).");
+  assert.match(F.leaveTaxNote(D(5), D(10), "2025-12-31"), /^5 of them .* is 10 days .*\(BIR RR 11-2018\)\.$/);
+  // 11 typed for 2026, then the date is moved back to 2025.
+  assert.match(F.leaveTaxNote(D(15), D(11), "2025-12-31"), /over the limit\.$/);
+  assert.doesNotMatch(F.leaveTaxNote(D(5), D(11), "2025-12-31"), /over the limit/);
+  assert.equal(F.leaveTaxNote(0n, D(12), "2026-01-06"), "");
+});
+
+test("the 365 factor pays rest days, so the form asks for them in the unpaid days", () => {
+  const daily = F.dailyFromMonthly(M(25000), D(365));
+  assert.equal(F.formatMoney(F.forDays(daily, D(15))), "₱12,328.80"); // 15 calendar days: half the month's pay
+  assert.equal(F.formatMoney(F.forDays(daily, D(11))), "₱9,041.12");  // the 11 days worked in them: short
+  const html = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
+  assert.match(html, /for="unpaidDays">[^\n]*with the 365 factor, rest days/);
+});
+
 test("leave above the day limit joins 13th month pay and is not taxed below the cap", () => {
   // 13th month pay 30,000 and 15 days at 1,000: 12,000 exempt, 33,000 counted against 90,000.
   const r = F.compute(base({ payBasis: "daily", dailyRate: M(1000), unpaidDays: 0n,

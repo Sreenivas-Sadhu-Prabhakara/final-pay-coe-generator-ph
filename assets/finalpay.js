@@ -92,8 +92,20 @@
     { from: "2026-01-01", days: 12, rule: "RR 29-2025" }
   ];
 
+  // With no date the newest limit applies, never the oldest.
   function leaveExemptLimit(paidISO) {
-    return LEAVE_EXEMPT_LIMITS.filter(function (l) { return paidISO >= l.from; }).pop();
+    return LEAVE_EXEMPT_LIMITS.filter(function (l) { return !paidISO || paidISO >= l.from; }).pop();
+  }
+
+  // For the printed sheet: how many leave days were left untaxed, and under which rule.
+  function leaveTaxNote(leaveDays, exemptDays, paidISO) {
+    if (leaveDays === 0n) return "";
+    var limit = leaveExemptLimit(paidISO);
+    var used = exemptDays > leaveDays ? leaveDays : exemptDays;
+    return formatRate(used) + " of them " + (used === RS ? "is" : "are") + " counted as tax-exempt. The limit"
+      + (paidISO ? " for leave paid on " + formatDate(paidISO) : "") + " is " + limit.days
+      + " days of vacation leave a year (BIR " + limit.rule + ")"
+      + (used > BigInt(limit.days) * RS ? ", so the number used here is over the limit" : "") + ".";
   }
 
   /* ---------------- parsing and formatting ---------------- */
@@ -498,7 +510,7 @@
   var api = {
     RS: RS, HUNDRED: HUNDRED, CAUSES: CAUSES, DEFAULTS: DEFAULTS,
     TAX_TABLE_2023: TAX_TABLE_2023, DAY_DIVISORS: DAY_DIVISORS,
-    LEAVE_EXEMPT_LIMITS: LEAVE_EXEMPT_LIMITS, leaveExemptLimit: leaveExemptLimit,
+    LEAVE_EXEMPT_LIMITS: LEAVE_EXEMPT_LIMITS, leaveExemptLimit: leaveExemptLimit, leaveTaxNote: leaveTaxNote,
     parseMoney: parseMoney, parseRate: parseRate, parseDays: parseDays, parseCount: parseCount,
     divRound: divRound, pct: pct, formatMoney: formatMoney, formatRate: formatRate, amountInWords: amountInWords,
     parseDate: parseDate, addDays: addDays, daysBetween: daysBetween, formatDate: formatDate,

@@ -106,7 +106,7 @@
             <h2>3 · Earned but unpaid</h2>
             <div class="row2">
               <div class="field">
-                <label for="unpaidDays">Days worked, not yet paid</label>
+                <label for="unpaidDays">Days worked, not yet paid <span class="hint">add paid holidays and, with the 365 factor, rest days</span></label>
                 <div class="inp has-suf"><input type="text" id="unpaidDays" inputmode="decimal" value="10"><span class="suf">days</span></div>
               </div>
               <div class="field">
@@ -190,7 +190,7 @@
           <section class="card">
             <h2>6 · Year-end tax adjustment</h2>
             <p class="hint">Figures for the whole calendar year from this employer, taken from the payroll register — excluding this final pay, which the tool adds for you.</p>
-            <label class="check"><input type="checkbox" id="minimumWage"> Paid the statutory minimum wage <span class="hint">leaves this final pay's basic wages, overtime, holiday and night differential pay out of the tax. Leave them, and the contributions taken from them, out of the figures below too.</span></label>
+            <label class="check"><input type="checkbox" id="minimumWage"> Paid the statutory minimum wage <span class="hint">basic, overtime, holiday and night differential pay is then not taxed. Do not include that pay, or the contributions taken from it, in the figures below.</span></label>
             <div class="row2">
               <div class="field">
                 <label for="priorGross">Taxable pay already received this year</label>
@@ -374,9 +374,9 @@
       <section class="prose noprint">
         <h2>How the computation works</h2>
         <p>Everything is built from a <strong>daily rate</strong>. For a monthly-paid employee that is the monthly basic salary times twelve, divided by the number of paid days in a year — the factor your payroll already uses (261, 313, 365 or 393.5 depending on which days are worked and paid). Use 365 for someone whose rest days and holidays are paid but not worked. The 393.5 factor is only for someone required to work every day of the year; it is 393.8 in a year with four special days, which you can type in. A daily-paid employee's rate is entered directly. Every amount is held in whole centavos, so nothing drifts by a centavo on rounding.</p>
-        <p><strong>Unpaid wages</strong> are the daily rate times the days worked in the final period that payroll has not yet covered, plus any overtime, night differential or holiday premium you enter.</p>
+        <p><strong>Unpaid wages</strong> are the daily rate times the days in the final period that payroll has not yet covered, plus any overtime, night differential or holiday premium you enter. Count the days your factor pays for: paid holidays as well as days worked and, with the 365 factor, rest days too. Fifteen calendar days on the 365 factor are 15 days, not 11.</p>
         <p><strong>13th month pay</strong> follows Presidential Decree No. 851: the total basic salary earned in the calendar year divided by twelve, less whatever was already paid. A separated employee is entitled to the proportion earned up to the last day — which is what dividing the year's actual basic salary by twelve produces. Overtime, allowances and premiums are not part of basic salary for this purpose.</p>
-        <p><strong>Unused leave</strong> is converted at the daily rate. Labor Code Art. 95 gives five days of service incentive leave a year to an employee with at least a year of service, and unused days are commutable to cash. Leave granted on top of that is a matter of company policy — enter the total number of days you are converting. Vacation leave inside the yearly day limit is tax-exempt on its own: 12 days for leave paid in 2026 or later, 10 for leave paid before. Days above the limit, and sick leave, count with 13th month pay and other benefits, and are taxed only where that total passes ₱90,000.</p>
+        <p><strong>Unused leave</strong> is converted at the daily rate. Labor Code Art. 95 gives five days of service incentive leave a year to an employee with at least a year of service, and unused days are commutable to cash. It does not cover a business that regularly employs fewer than ten people, or an employee who already gets five days of paid vacation leave. Leave granted on top of that is a matter of company policy — enter the total number of days you are converting. Vacation leave inside the yearly day limit is tax-exempt on its own: 12 days for leave paid in 2026 or later, 10 for leave paid before. Days above the limit, and sick leave, count with 13th month pay and other benefits, and are taxed only where that total passes ₱90,000.</p>
         <p><strong>Separation pay</strong> is the higher of the per-year rate and the statutory floor. For redundancy or the installation of labour-saving devices, Labor Code Art. 298 gives one month pay or one month per year of service, whichever is higher; for retrenchment or closure not due to serious losses, one month or one-half month per year; Art. 299 gives the same half-month rule on a health ground. A fraction of at least six months counts as one whole year. Resignation, end of contract and dismissal for just cause carry no statutory separation pay — the tool leaves the factors at zero for those and you can still enter an amount your policy grants.</p>
         <p><strong>The year-end tax adjustment</strong> annualises the whole year with this final pay included: taxable pay for the year, plus any 13th month pay, excess leave and other benefits above the exempt cap, less the employee's mandatory SSS, PhilHealth and Pag-IBIG contributions. The graduated table gives the tax actually due for the year; the difference against what you already withheld is a <strong>refund</strong> added to the final pay, or a shortfall deducted from it.</p>
 
@@ -386,7 +386,7 @@
           <tbody>
             <tr><td>DOLE Labor Advisory No. 06-20</td><td>Final pay released within 30 days of separation; Certificate of Employment issued within 3 days of the request. Both windows are editable.</td></tr>
             <tr><td>Presidential Decree No. 851</td><td>13th month pay = basic salary earned in the calendar year ÷ 12, pro-rated for a separated employee.</td></tr>
-            <tr><td>Labor Code Art. 95</td><td>Five days of service incentive leave a year, commutable to cash when unused.</td></tr>
+            <tr><td>Labor Code Art. 95</td><td>Five days of service incentive leave a year, commutable to cash when unused. Not required of a business that regularly employs fewer than ten people.</td></tr>
             <tr><td>Labor Code Art. 298</td><td>Separation pay for redundancy and labour-saving devices (1 month per year) and for retrenchment and closure (½ month per year), with a one-month floor.</td></tr>
             <tr><td>Labor Code Art. 299</td><td>Separation pay on a health ground: 1 month or ½ month per year of service, whichever is greater.</td></tr>
             <tr><td>Labor Code Art. 113</td><td>Deductions from wages need the employee's written authorisation or a basis in law.</td></tr>

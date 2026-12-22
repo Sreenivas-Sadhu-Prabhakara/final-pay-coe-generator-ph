@@ -19,21 +19,23 @@ a Philippine payroll clerk does:
    days and holidays are paid but not worked; 393.5 is for someone required to work every day of
    the year (393.8 in a year with four special days: type it). A daily-paid wage is entered
    straight.
-2. **Unpaid wages** — daily rate × days worked but not yet paid, plus any overtime, night
-   differential or holiday premium.
+2. **Unpaid wages** — daily rate × days not yet paid, plus any overtime, night differential or
+   holiday premium. Count paid holidays as well as days worked and, with the 365 factor, rest days.
 3. **13th month pay** — basic salary earned in the calendar year ÷ 12, less whatever was already
    paid, which is the pro-rated share a separated employee has earned (PD 851).
 4. **Leave conversion** — unused leave days at the daily rate, split into the tax-exempt days and
    the rest. The tool fills in the yearly limit for the date on the documents: 12 days of vacation
-   leave when paid in 2026 or later, 10 before. You can change it.
+   leave when paid in 2026 or later, 10 before. You can change it. The printed computation names
+   the days, the limit and the rule used.
 5. **Separation pay** — the higher of *months per year of service × credited years* and the
    statutory floor, prefilled per separation cause and fully editable, or an amount you enter
    directly for a retirement plan, CBA or settlement. A fraction of at least six months counts
    as one whole year.
 6. **Year-end tax adjustment** — the year is annualised with this final pay included: taxable
    pay, plus 13th month pay, leave above the tax-exempt days and other benefits where together
-   they pass the exempt cap, less the employee's mandatory SSS, PhilHealth and Pag-IBIG contributions. Tax actually due for the year against
-   tax already withheld gives a **refund** added to the final pay or a shortfall deducted.
+   they pass the exempt cap, less the employee's mandatory SSS, PhilHealth and Pag-IBIG
+   contributions. Tax actually due for the year against tax already withheld gives a **refund**
+   added to the final pay or a shortfall deducted.
 7. **Deductions** — three labelled lines, each taken off the net.
 
 The result panel shows the net figure with a line-by-line breakdown, plus the two deadlines:
@@ -68,7 +70,7 @@ quitclaim that say only what is true.
 |---|---|
 | **DOLE Labor Advisory No. 06-20** | Final pay released within **30 days** of separation; Certificate of Employment issued within **3 days** of the request. Both windows are editable, because a company policy, contract or CBA more favourable to the employee prevails. |
 | **Presidential Decree No. 851** | 13th month pay = basic salary earned in the calendar year ÷ 12, pro-rated for a separated employee. |
-| **Labor Code Art. 95** | Five days of service incentive leave a year, commutable to cash when unused. |
+| **Labor Code Art. 95** | Five days of service incentive leave a year, commutable to cash when unused. Not required of a business that regularly employs fewer than ten people, or for an employee who already has five days of paid vacation leave. |
 | **Labor Code Art. 298** | Separation pay for redundancy and labour-saving devices (1 month per year of service) and for retrenchment and closure not due to serious losses (½ month per year), with a one-month floor. |
 | **Labor Code Art. 299** | Separation pay on a health ground: 1 month or ½ month per year of service, whichever is greater. |
 | **Labor Code Art. 113** | Deductions from wages need the employee's written authorisation or a basis in law — stated on the form, not enforced by it. |
