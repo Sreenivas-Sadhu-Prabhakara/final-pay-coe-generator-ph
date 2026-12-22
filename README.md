@@ -15,21 +15,24 @@ Enter what you already know from the payroll register and the tool builds the la
 a Philippine payroll clerk does:
 
 1. **Daily rate** — for a monthly-paid employee, monthly basic salary × 12 ÷ the days-in-a-year
-   factor your payroll uses (261, 313, 365 or 393.5, or your own). A daily-paid wage is entered
+   factor your payroll uses (261, 313, 365 or 393.5, or your own). 365 is for someone whose rest
+   days and holidays are paid but not worked; 393.5 is for someone required to work every day of
+   the year (393.8 in a year with four special days: type it). A daily-paid wage is entered
    straight.
 2. **Unpaid wages** — daily rate × days worked but not yet paid, plus any overtime, night
    differential or holiday premium.
 3. **13th month pay** — basic salary earned in the calendar year ÷ 12, less whatever was already
    paid, which is the pro-rated share a separated employee has earned (PD 851).
-4. **Leave conversion** — unused leave days at the daily rate, split into the days you treat as
-   tax-exempt and the rest.
+4. **Leave conversion** — unused leave days at the daily rate, split into the tax-exempt days and
+   the rest. The tool fills in the yearly limit for the date on the documents: 12 days of vacation
+   leave when paid in 2026 or later, 10 before. You can change it.
 5. **Separation pay** — the higher of *months per year of service × credited years* and the
    statutory floor, prefilled per separation cause and fully editable, or an amount you enter
    directly for a retirement plan, CBA or settlement. A fraction of at least six months counts
    as one whole year.
 6. **Year-end tax adjustment** — the year is annualised with this final pay included: taxable
-   pay, plus 13th month pay and other benefits above the exempt cap, less the employee's
-   mandatory SSS, PhilHealth and Pag-IBIG contributions. Tax actually due for the year against
+   pay, plus 13th month pay, leave above the tax-exempt days and other benefits where together
+   they pass the exempt cap, less the employee's mandatory SSS, PhilHealth and Pag-IBIG contributions. Tax actually due for the year against
    tax already withheld gives a **refund** added to the final pay or a shortfall deducted.
 7. **Deductions** — three labelled lines, each taken off the net.
 
@@ -71,6 +74,10 @@ quitclaim that say only what is true.
 | **Labor Code Art. 113** | Deductions from wages need the employee's written authorisation or a basis in law — stated on the form, not enforced by it. |
 | **NIRC Sec. 32(B)(6)(b)** | Separation benefits received for a cause beyond the employee's control are excluded from income tax. |
 | **NIRC Sec. 32(B)(7)(e)**, as amended by RA 10963 | 13th month pay and other benefits exempt up to a cap — prefilled at ₱90,000 and editable. |
+| **RR 2-98 Sec. 2.78.1(A)(3)(a)**, as amended by [RR 29-2025](https://bir-cdn.bir.gov.ph/BIR/pdf/RR%20No.%2029-2025.pdf) (published 22 December 2025, in force 6 January 2026) and, before it, [RR 11-2018](https://bir-cdn.bir.gov.ph/local/pdf/RR%20No.%2011-2018.pdf) | Vacation leave of a private employee paid in cash is exempt up to **12 days a year** when paid in 2026 or later and **10 days** when paid earlier. The limit is a yearly one, so the tool uses 12 for 1 to 5 January 2026 as well. |
+| **Leave above that limit** ([Vialto Partners on RR 29-2025](https://vialtopartners.com/regional-alerts/philippines-payroll-and-compensation-small-perks-big-changes-updated-de-minimis-benefits-thresholds); [KPMG, 15 January 2026](https://kpmg.com/xx/en/our-insights/gms-flash-alert/2026/flash-alert-2026-014.html)) | Joins 13th month pay and other benefits under the ₱90,000 cap. Leave inside the limit does not use the cap. Taken from tax advisers' notes, not read in the regulation itself. |
+| **RR 2-98 Sec. 2.78.1(B)(13)**, as amended by [RR 11-2018](https://bir-cdn.bir.gov.ph/local/pdf/RR%20No.%2011-2018.pdf) | Basic, overtime, holiday and night differential pay of a statutory minimum wage earner is exempt from income tax. Tick the box in section 6. |
+| **Day factors** ([DOLE Bureau of Working Conditions slides, 2019](https://cda.gov.ph/wp-content/uploads/2019/07/coopsday-DOLE-BWC-FAQs-on-Labor-Standards.pdf)) | 365: rest days and holidays paid but not worked. 393.8 (393.5 with three special days): required to work every day. 313 and 261: not paid on one or two rest days a week. |
 | **NIRC Sec. 24(A)**, as amended by RA 10963 | Graduated income tax on compensation — prefilled with the rates effective 1 January 2023 and fully editable, row by row. |
 
 Labor Code articles are cited in the numbering introduced by **DOLE Department Advisory No. 01,

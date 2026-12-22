@@ -131,9 +131,10 @@
               </div>
               <div class="field">
                 <label for="leaveExemptDays">Of which tax-exempt <span class="hint">verify against the current rules</span></label>
-                <div class="inp has-suf"><input type="text" id="leaveExemptDays" inputmode="decimal" value="10"><span class="suf">days</span></div>
+                <div class="inp has-suf"><input type="text" id="leaveExemptDays" inputmode="decimal" aria-describedby="leave-limit-note"><span class="suf">days</span></div>
               </div>
             </div>
+            <p class="hint" id="leave-limit-note"></p>
           </section>
 
           <section class="card">
@@ -189,6 +190,7 @@
           <section class="card">
             <h2>6 · Year-end tax adjustment</h2>
             <p class="hint">Figures for the whole calendar year from this employer, taken from the payroll register — excluding this final pay, which the tool adds for you.</p>
+            <label class="check"><input type="checkbox" id="minimumWage"> Paid the statutory minimum wage <span class="hint">leaves this final pay's basic wages, overtime, holiday and night differential pay out of the tax. Leave them, and the contributions taken from them, out of the figures below too.</span></label>
             <div class="row2">
               <div class="field">
                 <label for="priorGross">Taxable pay already received this year</label>
@@ -371,12 +373,12 @@
 
       <section class="prose noprint">
         <h2>How the computation works</h2>
-        <p>Everything is built from a <strong>daily rate</strong>. For a monthly-paid employee that is the monthly basic salary times twelve, divided by the number of paid days in a year — the factor your payroll already uses (261, 313, 365 or 393.5 depending on which days are paid). A daily-paid employee's rate is entered directly. Every amount is held in whole centavos, so nothing drifts by a centavo on rounding.</p>
+        <p>Everything is built from a <strong>daily rate</strong>. For a monthly-paid employee that is the monthly basic salary times twelve, divided by the number of paid days in a year — the factor your payroll already uses (261, 313, 365 or 393.5 depending on which days are worked and paid). Use 365 for someone whose rest days and holidays are paid but not worked. The 393.5 factor is only for someone required to work every day of the year; it is 393.8 in a year with four special days, which you can type in. A daily-paid employee's rate is entered directly. Every amount is held in whole centavos, so nothing drifts by a centavo on rounding.</p>
         <p><strong>Unpaid wages</strong> are the daily rate times the days worked in the final period that payroll has not yet covered, plus any overtime, night differential or holiday premium you enter.</p>
         <p><strong>13th month pay</strong> follows Presidential Decree No. 851: the total basic salary earned in the calendar year divided by twelve, less whatever was already paid. A separated employee is entitled to the proportion earned up to the last day — which is what dividing the year's actual basic salary by twelve produces. Overtime, allowances and premiums are not part of basic salary for this purpose.</p>
-        <p><strong>Unused leave</strong> is converted at the daily rate. Labor Code Art. 95 gives five days of service incentive leave a year to an employee with at least a year of service, and unused days are commutable to cash. Leave granted on top of that is a matter of company policy — enter the total number of days you are converting.</p>
+        <p><strong>Unused leave</strong> is converted at the daily rate. Labor Code Art. 95 gives five days of service incentive leave a year to an employee with at least a year of service, and unused days are commutable to cash. Leave granted on top of that is a matter of company policy — enter the total number of days you are converting. Vacation leave inside the yearly day limit is tax-exempt on its own: 12 days for leave paid in 2026 or later, 10 for leave paid before. Days above the limit, and sick leave, count with 13th month pay and other benefits, and are taxed only where that total passes ₱90,000.</p>
         <p><strong>Separation pay</strong> is the higher of the per-year rate and the statutory floor. For redundancy or the installation of labour-saving devices, Labor Code Art. 298 gives one month pay or one month per year of service, whichever is higher; for retrenchment or closure not due to serious losses, one month or one-half month per year; Art. 299 gives the same half-month rule on a health ground. A fraction of at least six months counts as one whole year. Resignation, end of contract and dismissal for just cause carry no statutory separation pay — the tool leaves the factors at zero for those and you can still enter an amount your policy grants.</p>
-        <p><strong>The year-end tax adjustment</strong> annualises the whole year with this final pay included: taxable pay for the year, plus any 13th month pay and other benefits above the exempt cap, less the employee's mandatory SSS, PhilHealth and Pag-IBIG contributions. The graduated table gives the tax actually due for the year; the difference against what you already withheld is a <strong>refund</strong> added to the final pay, or a shortfall deducted from it.</p>
+        <p><strong>The year-end tax adjustment</strong> annualises the whole year with this final pay included: taxable pay for the year, plus any 13th month pay, excess leave and other benefits above the exempt cap, less the employee's mandatory SSS, PhilHealth and Pag-IBIG contributions. The graduated table gives the tax actually due for the year; the difference against what you already withheld is a <strong>refund</strong> added to the final pay, or a shortfall deducted from it.</p>
 
         <h2>The rules this tool implements</h2>
         <table class="breakdown rules">
@@ -390,6 +392,8 @@
             <tr><td>Labor Code Art. 113</td><td>Deductions from wages need the employee's written authorisation or a basis in law.</td></tr>
             <tr><td>NIRC Sec. 32(B)(6)(b)</td><td>Separation benefits received for a cause beyond the employee's control are excluded from income tax — the checkbox in section 4.</td></tr>
             <tr><td>NIRC Sec. 32(B)(7)(e), as amended by RA 10963</td><td>13th month pay and other benefits are exempt up to a cap, prefilled at ₱90,000 and editable.</td></tr>
+            <tr><td>RR 2-98 Sec. 2.78.1(A)(3)(a), as amended by RR 29-2025</td><td>Vacation leave paid in cash is tax-exempt up to 12 days a year for leave paid in 2026 or later (in force 6 January 2026), 10 days before that (RR 11-2018). It does not use up the ₱90,000. Leave above the limit does.</td></tr>
+            <tr><td>RR 11-2018, Sec. 2.78.1(B)(13)</td><td>Basic, overtime, holiday and night differential pay of a statutory minimum wage earner is exempt from income tax — the checkbox in section 6.</td></tr>
             <tr><td>NIRC Sec. 24(A), as amended by RA 10963</td><td>Graduated income tax on compensation, prefilled with the rates effective 2023 and fully editable.</td></tr>
           </tbody>
         </table>
@@ -399,7 +403,7 @@
           <summary>Assumptions &amp; what is editable</summary>
           <p>Every rate, cap, day-divisor and statutory window on this page is an <strong>editable field</strong>. The prefilled values are the ones in force as this tool was written; confirm each against the current DOLE and BIR issuances before you pay anybody. Where a field is labelled "verify against the current rules" the figure moves often enough that you should expect it to have changed.</p>
           <p>The daily rate is the monthly salary × 12 ÷ the divisor, rounded to the centavo, and every amount derived from it is rounded half away from zero. A fraction of at least six months counts as a whole year for separation pay. The separation date is counted as a day worked when measuring length of service.</p>
-          <p>The tax adjustment is the employer's year-end annualisation for an employee separating mid-year. It covers compensation from <em>this</em> employer only. It assumes the graduated rates apply, treats the mandatory contributions you enter as non-taxable, and applies the exempt cap to 13th month pay plus the leave days you mark as exempt. It does not handle a previous employer's compensation, fringe benefit tax, or any substituted-filing paperwork.</p>
+          <p>The tax adjustment is the employer's year-end annualisation for an employee separating mid-year. It covers compensation from <em>this</em> employer only. It assumes the graduated rates apply, treats the mandatory contributions you enter as non-taxable, and applies the exempt cap to 13th month pay plus the leave above the tax-exempt days. The tax-exempt leave days stay outside the cap. It does not handle a previous employer's compensation, fringe benefit tax, or any substituted-filing paperwork.</p>
           <p>Nothing is stored and nothing is sent anywhere. Reloading the page clears the form; the figures live only in this browser tab.</p>
         </details>
 

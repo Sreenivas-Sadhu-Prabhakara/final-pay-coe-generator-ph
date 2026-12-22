@@ -66,21 +66,35 @@
   ];
 
   /* Day-divisors from the DOLE Handbook on Workers' Statutory Monetary Benefits.
-     Editable in the page; these are the commonly used factors, not a ruling. */
+     Editable in the page; these are the commonly used factors, not a ruling.
+     365 against 393.5: DOLE Bureau of Working Conditions slides, 2019 (README, rules table).
+     The last factor is 393.8 in a year with four special days; the user types that one. */
   var DAY_DIVISORS = {
     "261": "261 — 5 rest days a week (Mon–Fri)",
     "313": "313 — 1 rest day a week (Mon–Sat)",
-    "365": "365 — paid every day of the year",
-    "393.5": "393.5 — monthly-paid, rest days and holidays paid"
+    "365": "365 — rest days and holidays paid but not worked",
+    "393.5": "393.5 — works every day, rest days and holidays included"
   };
 
   /* Statutory windows and caps, all editable in the page. */
   var DEFAULTS = {
     releaseDays: 30,   // DOLE Labor Advisory No. 06-20: final pay within 30 days of separation
     coeDays: 3,        // DOLE Labor Advisory No. 06-20: COE within 3 days of the request
-    benefitCap: 9000000n,  // NIRC Sec. 32(B)(7)(e): PHP 90,000 exclusion for 13th month and other benefits
-    deMinimisLeaveDays: 10 // monetised unused leave credits treated as de minimis
+    benefitCap: 9000000n   // NIRC Sec. 32(B)(7)(e): PHP 90,000 exclusion for 13th month and other benefits
   };
+
+  /* Monetised unused VACATION leave of a private employee that is exempt as a de minimis
+     benefit, in days per calendar year, by the date the leave is paid. Latest last.
+     RR 29-2025 is in force from 6 January 2026, but the limit is a yearly one and is
+     applied to the whole of 2026. Sources: README, rules table. */
+  var LEAVE_EXEMPT_LIMITS = [
+    { from: "", days: 10, rule: "RR 11-2018" },
+    { from: "2026-01-01", days: 12, rule: "RR 29-2025" }
+  ];
+
+  function leaveExemptLimit(paidISO) {
+    return LEAVE_EXEMPT_LIMITS.filter(function (l) { return paidISO >= l.from; }).pop();
+  }
 
   /* ---------------- parsing and formatting ---------------- */
 
@@ -284,7 +298,8 @@
      sepFloorMonths (rate units), sepPayOverride (null or centavos), sepTaxExempt,
      otherTaxable, otherExempt, deductions [{label, amount}],
      priorGross, priorBenefits, contributions, taxWithheld,
-     benefitCap, taxTable, releaseDays, coeDays  */
+     minimumWage (true: basic wages and the premiums are exempt), benefitCap, taxTable,
+     releaseDays, coeDays  */
   function compute(x) {
     var service = serviceLength(x.dateHired, x.dateSeparated);
 
@@ -302,7 +317,7 @@
     var leaveTotal = forDays(daily, x.leaveDays);
     var exemptDays = x.leaveExemptDays > x.leaveDays ? x.leaveDays : x.leaveExemptDays;
     var leaveExempt = forDays(daily, exemptDays);
-    var leaveTaxable = leaveTotal - leaveExempt;
+    var leaveOverLimit = leaveTotal - leaveExempt;
 
     // Separation pay: statutory floor vs per-year rate, whichever is higher, unless overridden.
     var sepRule = null;
@@ -320,8 +335,14 @@
     var sepExempt = x.sepTaxExempt ? separationPay : 0n;
     var sepTaxable = x.sepTaxExempt ? 0n : separationPay;
 
-    var taxableThisRun = unpaidWages + x.otherEarnings + leaveTaxable + x.otherTaxable + sepTaxable;
-    var benefitsThisRun = thirteenthDue + leaveExempt;
+    // RR 11-2018, s. 2.78.1(B)(13): a minimum wage earner's basic, overtime, holiday and
+    // night differential pay is exempt. Everything else is taxed as for anyone.
+    var wagesTaxable = x.minimumWage ? 0n : unpaidWages + x.otherEarnings;
+
+    // Leave inside the day limit is exempt on its own and never uses up the benefit cap.
+    // Leave above it joins 13th month pay and is taxed only where the total passes the cap.
+    var taxableThisRun = wagesTaxable + x.otherTaxable + sepTaxable;
+    var benefitsThisRun = thirteenthDue + leaveOverLimit;
 
     var annualGross = x.priorGross + taxableThisRun;
     var annualBenefits = x.priorBenefits + benefitsThisRun;
@@ -357,7 +378,7 @@
       thirteenthEarned: thirteenthEarned,
       leaveTotal: leaveTotal,
       leaveExempt: leaveExempt,
-      leaveTaxable: leaveTaxable,
+      leaveOverLimit: leaveOverLimit,
       separationPay: separationPay,
       separationRule: sepRule,
       sepExempt: sepExempt,
@@ -453,6 +474,7 @@
       sepPayOverride: String(raw.sepPayOverride || "").trim() === "" ? null
         : money("sepPayOverride", "Separation pay override"),
       sepTaxExempt: !!raw.sepTaxExempt,
+      minimumWage: !!raw.minimumWage,
       otherTaxable: money("otherTaxable", "Other taxable pay"),
       otherExempt: money("otherExempt", "Other non-taxable pay"),
       deductions: (raw.deductions || []).map(function (d, i) {
@@ -476,6 +498,7 @@
   var api = {
     RS: RS, HUNDRED: HUNDRED, CAUSES: CAUSES, DEFAULTS: DEFAULTS,
     TAX_TABLE_2023: TAX_TABLE_2023, DAY_DIVISORS: DAY_DIVISORS,
+    LEAVE_EXEMPT_LIMITS: LEAVE_EXEMPT_LIMITS, leaveExemptLimit: leaveExemptLimit,
     parseMoney: parseMoney, parseRate: parseRate, parseDays: parseDays, parseCount: parseCount,
     divRound: divRound, pct: pct, formatMoney: formatMoney, formatRate: formatRate, amountInWords: amountInWords,
     parseDate: parseDate, addDays: addDays, daysBetween: daysBetween, formatDate: formatDate,

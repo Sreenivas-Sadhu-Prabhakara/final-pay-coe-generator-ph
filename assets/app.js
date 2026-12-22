@@ -73,6 +73,24 @@
     return custom === "" ? divSel.value : custom;
   }
 
+  /* ---------- tax-exempt leave days ---------- */
+
+  // The limit follows the date the pay is released, which is the date on the documents.
+  // A number the user typed is left alone; the note always shows the limit for that date.
+  var leaveFilled = null;
+  function fillLeaveLimit() {
+    var paid = F.parseDate(val("docDate")) === null ? val("today") : val("docDate");
+    var limit = F.leaveExemptLimit(paid);
+    var box = byId("leaveExemptDays");
+    if (leaveFilled === null || box.value === leaveFilled) box.value = leaveFilled = String(limit.days);
+    byId("leave-limit-note").textContent = "Paid on " + F.formatDate(paid)
+      + " (the date on the documents, section 8): up to " + limit.days
+      + " days of vacation leave a year are tax-exempt (BIR " + limit.rule + ")."
+      + " Lower the number by days already paid out tax-free this year, and by any sick leave in the total."
+      + (paid >= "2026-01-01" && paid < "2026-01-06"
+        ? " RR 29-2025 took effect on 6 January 2026; this tool applies its yearly limit to all of 2026. Ask your BIR office about leave paid before that day." : "");
+  }
+
   /* ---------- the editable tax table ---------- */
 
   var taxBody = byId("tax-rows");
@@ -151,6 +169,7 @@
     raw.cause = causeSel.value;
     raw.dayDivisor = divisorValue();
     raw.sepTaxExempt = byId("sepTaxExempt").checked;
+    raw.minimumWage = byId("minimumWage").checked;
     raw.deductions = [1, 2, 3].map(function (i) {
       return { label: val("ded" + i + "Label"), amount: val("ded" + i + "Amount") };
     });
@@ -294,7 +313,8 @@
       + (v.thirteenthPaid ? ", less " + money(v.thirteenthPaid) + " already paid" : "")
       + " (Presidential Decree No. 851). Leave conversion is "
       + F.formatRate(v.leaveDays) + " days at the daily rate."
-      + (r.leaveTaxable ? " " + money(r.leaveTaxable) + " of it is taxable." : "")], "fine"));
+      + (r.leaveOverLimit ? " " + money(r.leaveOverLimit) + " of it is above the tax-exempt leave days, so it counts with 13th month pay and other benefits towards the "
+        + money(v.benefitCap) + " exemption." : "")], "fine"));
     box.appendChild(para(["Final pay is due on " + F.formatDate(r.deadlines.finalPayDue)
       + ", within " + v.releaseDays + " days of separation (DOLE Labor Advisory No. 06-20)."], "fine"));
 
@@ -427,6 +447,7 @@
     });
     ["dateHired", "dateSeparated", "coeRequested"].forEach(function (k) { byId(k).value = ""; });
     byId("sepTaxExempt").checked = false;
+    byId("minimumWage").checked = false;
     byId("coeIncludePay").checked = false;
     byId("coeIncludeReason").checked = false;
     causeSel.value = "resignation";
@@ -434,7 +455,8 @@
     byId("benefitCap").value = money(F.DEFAULTS.benefitCap).replace("₱", "");
     byId("releaseDays").value = String(F.DEFAULTS.releaseDays);
     byId("coeDays").value = String(F.DEFAULTS.coeDays);
-    byId("leaveExemptDays").value = String(F.DEFAULTS.deMinimisLeaveDays);
+    leaveFilled = null;
+    fillLeaveLimit();
     applyCause();
   });
 
@@ -446,12 +468,17 @@
   byId("docDate").value = todayISO;
   byId("coeRequested").value = todayISO;
 
+  // Before the render listeners below, so that one change of date gives one result.
+  ["docDate", "today"].forEach(function (k) { byId(k).addEventListener("input", fillLeaveLimit); });
+  fillLeaveLimit();
+
   MONEY_FIELDS.concat(OTHER_FIELDS, DOC_FIELDS, DATE_FIELDS).forEach(function (k) {
     var n = byId(k);
     if (n) n.addEventListener("input", render);
   });
   divSel.addEventListener("change", render);
   byId("sepTaxExempt").addEventListener("change", render);
+  byId("minimumWage").addEventListener("change", render);
   byId("coeIncludePay").addEventListener("change", render);
   byId("coeIncludeReason").addEventListener("change", render);
 

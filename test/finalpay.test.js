@@ -26,7 +26,7 @@ function base(over) {
     basicEarnedYTD: M(60000),
     thirteenthPaid: 0n,
     leaveDays: D(5),
-    leaveExemptDays: D(10),
+    leaveExemptDays: D(12),
     sepFactorMonths: 0n,
     sepFloorMonths: 0n,
     sepPayOverride: null,
@@ -177,7 +177,7 @@ test("a resignation adds up to gross, and nothing is withheld below the tax floo
   assert.equal(F.formatMoney(r.earnings[0].amount), "₱9,584.70");   // 10 unpaid days
   assert.equal(F.formatMoney(r.earnings[2].amount), "₱5,000.00");   // 60,000 / 12
   assert.equal(F.formatMoney(r.leaveTotal), "₱4,792.35");           // 5 days
-  assert.equal(r.leaveTaxable, 0n);                                  // within de minimis
+  assert.equal(r.leaveOverLimit, 0n);                                // within de minimis
   assert.equal(r.separationPay, 0n);
   assert.equal(F.formatMoney(r.gross), "₱19,377.05");
   assert.equal(r.gross, r.earnings.reduce((s, e) => s + e.amount, 0n));
@@ -197,17 +197,53 @@ test("13th month pay already overpaid shows as a negative line, not a silent zer
   assert.equal(r.earnings[2].amount, -M(3000));
 });
 
-test("leave beyond the de minimis day count becomes taxable", () => {
-  const r = F.compute(base({ leaveDays: D(15), leaveExemptDays: D(10) }));
-  assert.equal(r.leaveExempt, F.forDays(95847n, D(10)));
-  assert.equal(r.leaveTaxable, F.forDays(95847n, D(5)));
-  assert.equal(r.leaveExempt + r.leaveTaxable, r.leaveTotal);
+test("leave paid up to 31 December 2025 has 10 exempt days, from 1 January 2026 it has 12", () => {
+  assert.deepEqual([F.leaveExemptLimit("2025-12-31").days, F.leaveExemptLimit("2025-12-31").rule], [10, "RR 11-2018"]);
+  assert.deepEqual([F.leaveExemptLimit("2026-01-01").days, F.leaveExemptLimit("2026-01-01").rule], [12, "RR 29-2025"]);
+  assert.equal(F.leaveExemptLimit("2026-01-06").days, 12);
+  assert.equal(F.leaveExemptLimit("2019-05-31").days, 10);
+});
+
+test("leave above the day limit joins 13th month pay and is not taxed below the cap", () => {
+  // 13th month pay 30,000 and 15 days at 1,000: 12,000 exempt, 33,000 counted against 90,000.
+  const r = F.compute(base({ payBasis: "daily", dailyRate: M(1000), unpaidDays: 0n,
+    basicEarnedYTD: M(360000), priorGross: M(360000), leaveDays: D(15), leaveExemptDays: D(12) }));
+  assert.equal(r.leaveExempt, M(12000));
+  assert.equal(r.leaveOverLimit, M(3000));
+  assert.equal(r.tax.annualBenefits, M(33000));
+  assert.equal(r.tax.benefitsOverCap, 0n);
+  assert.equal(r.tax.taxableIncome, M(360000));
+});
+
+test("exempt leave does not use up the cap, and excess leave is taxed only above it", () => {
+  const near = { payBasis: "daily", dailyRate: M(1000), unpaidDays: 0n,
+    basicEarnedYTD: M(1056000), priorGross: M(1056000), leaveExemptDays: D(12) }; // 13th month 88,000
+  const within = F.compute(base(Object.assign({}, near, { leaveDays: D(12) })));
+  assert.equal(within.tax.annualBenefits, M(88000));
+  assert.equal(within.tax.benefitsOverCap, 0n);
+  const above = F.compute(base(Object.assign({}, near, { leaveDays: D(15) })));
+  assert.equal(above.tax.benefitsOverCap, M(1000));
+  assert.equal(above.tax.taxableIncome, M(1057000));
+});
+
+test("a minimum wage earner's wages and premiums are not taxed, other taxable pay is", () => {
+  const pay = { unpaidDays: D(10), otherEarnings: M(5000), otherTaxable: M(300000) };
+  const mwe = F.compute(base(Object.assign({ minimumWage: true }, pay)));
+  const other = F.compute(base(pay));
+  assert.equal(mwe.tax.taxableIncome, M(300000));
+  assert.equal(other.tax.taxableIncome - mwe.tax.taxableIncome, M(14584) + 70n);
+  assert.equal(mwe.gross, other.gross);
+});
+
+test("365 is the factor for unworked paid days, 393.5 for working every day", () => {
+  assert.match(F.DAY_DIVISORS["365"], /paid but not worked/);
+  assert.match(F.DAY_DIVISORS["393.5"], /works every day/);
 });
 
 test("the de minimis day count never exceeds the leave actually converted", () => {
-  const r = F.compute(base({ leaveDays: D(3), leaveExemptDays: D(10) }));
+  const r = F.compute(base({ leaveDays: D(3), leaveExemptDays: D(12) }));
   assert.equal(r.leaveExempt, r.leaveTotal);
-  assert.equal(r.leaveTaxable, 0n);
+  assert.equal(r.leaveOverLimit, 0n);
 });
 
 test("redundancy pays one month per credited year, above the one-month floor", () => {
@@ -325,7 +361,7 @@ function rawBase(over) {
     coeRequested: "", today: "2026-03-20", payBasis: "monthly",
     monthlyRate: "25,000", dailyRate: "", dayDivisor: "313", unpaidDays: "10",
     otherEarnings: "", basicEarnedYTD: "60,000", thirteenthPaid: "", leaveDays: "5",
-    leaveExemptDays: "10", sepFactorMonths: "0", sepFloorMonths: "0", sepPayOverride: "",
+    leaveExemptDays: "12", sepFactorMonths: "0", sepFloorMonths: "0", sepPayOverride: "",
     sepTaxExempt: false, otherTaxable: "", otherExempt: "", deductions: [],
     priorGross: "", priorBenefits: "", contributions: "", taxWithheld: "",
     benefitCap: "90,000", releaseDays: "30", coeDays: "3"
